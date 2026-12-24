@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://umbra-site-5de.pages.dev/sitemap-index.xml

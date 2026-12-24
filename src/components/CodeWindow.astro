@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  html: string;
+}
+const { title, html } = Astro.props;
+---
+
+<div class="code">
+  <div class="bar"><i></i><i></i><i></i><span>{title}</span></div>
+  <pre set:html={html} />
+</div>

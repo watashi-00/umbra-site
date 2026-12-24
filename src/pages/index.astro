@@ -1,0 +1,82 @@
+---
+import Base from "../layouts/Base.astro";
+import CodeWindow from "../components/CodeWindow.astro";
+import { cards, heroCode, installCode, repoUrl, roadmap, statusPanels } from "../data/content";
+---
+
+<Base title="Umbra — a standalone Lua variant">
+  <div class="hero">
+    <div>
+      <span class="badge">Derived from Lua 5.5.1 · in development</span>
+      <h1>Lua, in the<br /><span class="accent">shadow</span> of<br />something faster.</h1>
+      <p class="lede">Umbra is a standalone language derived from Lua, built for
+      optimization and general-purpose native additions that serve any project,
+      not one runtime. Same semantics first. Every change earns its place with
+      a measured gain.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Build from source</a>
+        <a class="btn ghost" href={repoUrl}>View the fork</a>
+      </div>
+    </div>
+    <CodeWindow title="hello.lua" html={heroCode} />
+  </div>
+
+  <section id="what">
+    <h2>What Umbra is</h2>
+    <p class="sub">A fork of Lua with its own direction: a small, embeddable,
+    standalone language that stays recognizably Lua while its internals get
+    faster and its native surface grows in ways any embedder can use.</p>
+    <div class="grid">
+      {cards.map((card) => (
+        <div class="card">
+          <h3><span class="accent">{card.accent}</span>{card.rest}</h3>
+          <p set:html={card.body} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="status">
+    <h2>Honest status</h2>
+    <p class="sub">Umbra is at the base, not at the destination. This page
+    describes direction, and the repository shows exactly how far it has gone.</p>
+    <div class="status">
+      {statusPanels.map((panel) => (
+        <div class:list={["panel", { warn: panel.warn }]}>
+          <h3>{panel.title}</h3>
+          <ul>
+            {panel.items.map((item) => <li set:html={item} />)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="install">
+      <div>
+        <h2>Build from source</h2>
+        <p>Umbra inherits Lua's best property: it is plain C and builds with
+        one compiler invocation. Clone the fork, check out the pinned
+        stock base, and compile the amalgamation.</p>
+        <p>Windows and macOS build paths are exercised by the consumer
+        pipelines; a standalone release process comes with the first
+        language change.</p>
+      </div>
+      <CodeWindow title="terminal" html={installCode} />
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2>Roadmap</h2>
+    <p class="sub">Ordered by evidence, not by enthusiasm. Each step is gated
+    on the previous one being measured.</p>
+    <div class="road">
+      {roadmap.map((step) => (
+        <div class="step"><div class="n">{step.step}</div>
+          <h3>{step.title}</h3>
+          <p>{step.body}</p></div>
+      ))}
+    </div>
+  </section>
+</Base>

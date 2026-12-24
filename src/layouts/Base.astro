@@ -1,0 +1,54 @@
+---
+import "../styles/global.css";
+import { repoUrl } from "../data/content";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = "Umbra is a standalone language derived from Lua 5.5.1, optimized in the open with general-purpose native additions. Stock Lua compatibility first, measured gains only.",
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Umbra" />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header><div class="wrap"><nav>
+      <a class="logo" href="/"><span class="eclipse"></span>Umbra</a>
+      <div class="links">
+        <a href="/#what" class="hide">What it is</a>
+        <a href="/#status">Status</a>
+        <a href="/#install">Install</a>
+        <a href="/#roadmap" class="hide">Roadmap</a>
+        <a href={repoUrl}>GitHub</a>
+      </div>
+    </nav></div></header>
+
+    <main class="wrap">
+      <slot />
+    </main>
+
+    <footer><div class="wrap">
+      <span>Umbra is a Lua variant in development. It is not the official Lua
+      distribution.</span>
+      <span>Lua is © 1994–2026 Lua.org, PUC-Rio, under the MIT license.
+      <a href="https://www.lua.org/">lua.org</a></span>
+    </div></footer>
+  </body>
+</html>

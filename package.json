@@ -1,0 +1,14 @@
+{
+    "dependencies": {
+        "@astrojs/sitemap": "^3.7.8",
+        "astro": "^5.0.0"
+    },
+    "name": "umbra-site",
+    "private": true,
+    "scripts": {
+        "build": "astro build",
+        "dev": "astro dev",
+        "preview": "astro preview"
+    },
+    "type": "module"
+}
