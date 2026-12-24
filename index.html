@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbra — a standalone Lua variant</title>
+<meta name="description" content="Umbra is a standalone language derived from Lua 5.5.1, optimized in the open with general-purpose native additions. Stock Lua compatibility first, measured gains only.">
+<style>
+:root{
+  --bg:#121212; --surface:#1c1c1c; --surface-2:#171717; --border:#2a2a2a;
+  --text:#e5e5e5; --muted:#a3a3a3; --faint:#737373; --accent:#2dd4bf;
+  --warn:#fbbf24;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.65 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+nav{display:flex;align-items:center;gap:28px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--text)}
+.logo:hover{text-decoration:none}
+.eclipse{width:22px;height:22px;border-radius:50%;background:var(--accent);position:relative;flex:none}
+.eclipse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bg);transform:translateX(7px)}
+nav .links{display:flex;gap:24px;margin-left:auto;font-size:15px}
+nav .links a{color:var(--muted)}
+nav .links a:hover{color:var(--text);text-decoration:none}
+.hero{padding:84px 0 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.badge{display:inline-block;background:var(--surface);border:1px solid var(--border);
+  color:var(--accent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+h1{font-size:56px;line-height:1.08;margin:20px 0 16px;letter-spacing:-.02em}
+h1 .accent{color:var(--accent)}
+.lede{font-size:19px;color:var(--muted);margin:0 0 28px;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 22px;border-radius:8px;font-weight:600;font-size:15px}
+.btn.primary{background:var(--accent);color:#121212}
+.btn.primary:hover{text-decoration:none;background:#5eead4}
+.btn.ghost{border:1px solid var(--border);color:var(--text);background:var(--surface-2)}
+.btn.ghost:hover{text-decoration:none;border-color:var(--accent)}
+.code{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.code .bar{display:flex;gap:7px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.code .bar i{width:11px;height:11px;border-radius:50%;background:#333}
+.code .bar span{margin-left:8px;color:var(--faint);font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{margin:0;padding:20px;overflow-x:auto;font:14px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.kw{color:var(--accent)} .str{color:var(--warn)} .com{color:var(--faint)} .num{color:#5eead4}
+section{padding:56px 0;border-top:1px solid var(--border)}
+h2{font-size:30px;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:44em;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card h3 .accent{color:var(--accent)}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+.panel.warn{border-left:3px solid var(--warn)}
+.panel h3{margin:0 0 10px;font-size:16px}
+.panel ul{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+.panel li{margin:6px 0}
+.panel code,.card code,p code{color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.step .n{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.step h3{margin:8px 0 6px;font-size:16px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+.install{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+.install p{color:var(--muted)}
+footer{border-top:1px solid var(--border);padding:36px 0 48px;color:var(--faint);font-size:14px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding:52px 0 44px;gap:36px}
+  h1{font-size:40px}
+  .grid,.status,.road,.install{grid-template-columns:1fr}
+  nav .links{gap:16px;font-size:14px}
+  nav .links a.hide{display:none}
+  pre{font-size:11.5px;padding:16px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="#"><span class="eclipse"></span>Umbra</a>
+  <div class="links">
+    <a href="#what" class="hide">What it is</a>
+    <a href="#status">Status</a>
+    <a href="#install">Install</a>
+    <a href="#roadmap" class="hide">Roadmap</a>
+    <a href="https://github.com/watashi-00/umbra">GitHub</a>
+  </div>
+</nav></div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="badge">Derived from Lua 5.5.1 · in development</span>
+      <h1>Lua, in the<br><span class="accent">shadow</span> of<br>something faster.</h1>
+      <p class="lede">Umbra is a standalone language derived from Lua, built for
+      optimization and general-purpose native additions that serve any project,
+      not one runtime. Same semantics first. Every change earns its place with
+      a measured gain.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Build from source</a>
+        <a class="btn ghost" href="https://github.com/watashi-00/umbra">View the fork</a>
+      </div>
+    </div>
+    <div class="code">
+      <div class="bar"><i></i><i></i><i></i><span>hello.lua</span></div>
+<pre><span class="com">-- plain Lua, running on Umbra</span>
+<span class="kw">local</span> points = {}
+<span class="kw">for</span> i = <span class="num">1</span>, <span class="num">5</span> <span class="kw">do</span>
+  points[i] = { x = i, y = i * i }
+<span class="kw">end</span>
+
+<span class="kw">local function</span> total(list)
+  <span class="kw">local</span> sum = <span class="num">0</span>
+  <span class="kw">for</span> _, p <span class="kw">in</span> ipairs(list) <span class="kw">do</span>
+    sum = sum + p.y
+  <span class="kw">end</span>
+  <span class="kw">return</span> sum
+<span class="kw">end</span>
+
+print(<span class="str">"total:"</span>, total(points))
+<span class="com">-- total: 55</span></pre>
+    </div>
+  </div>
+
+  <section id="what">
+    <h2>What Umbra is</h2>
+    <p class="sub">A fork of Lua with its own direction: a small, embeddable,
+    standalone language that stays recognizably Lua while its internals get
+    faster and its native surface grows in ways any embedder can use.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="accent">Standalone</span> first</h3>
+        <p>Umbra runs on its own and embeds anywhere Lua embeds. It is not tied
+        to a single product: <a href="https://github.com/watashi-00/Aither">Aither</a>
+        is one optional consumer, not the owner of the language.</p>
+      </div>
+      <div class="card">
+        <h3><span class="accent">Measured</span>, not claimed</h3>
+        <p>No optimization lands on intuition. Each change is profiled, proven
+        on the same benchmark protocol as the stock build, and reverted if the
+        number does not move.</p>
+      </div>
+      <div class="card">
+        <h3><span class="accent">General</span> additions</h3>
+        <p>Native additions are designed as general mechanisms, transport,
+        capabilities, frozen tables, that any project can adopt, never as
+        private hooks for one application.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <h2>Honest status</h2>
+    <p class="sub">Umbra is at the base, not at the destination. This page
+    describes direction, and the repository shows exactly how far it has gone.</p>
+    <div class="status">
+      <div class="panel">
+        <h3>True today</h3>
+        <ul>
+          <li>Base pinned to the exact upstream Lua <code>5.5.1</code> commit,
+          byte-identical sources, verified against the official tarball.</li>
+          <li>Builds and caches proven in CI on Linux, Windows and macOS
+          release pipelines, including a self-built Windows DLL.</li>
+          <li>Stock Lua stays fully supported by consumers. Umbra is the
+          optional performance path, never a requirement to run.</li>
+        </ul>
+      </div>
+      <div class="panel warn">
+        <h3>Not yet</h3>
+        <ul>
+          <li>No language changes have landed. Syntax and semantics are still
+          exactly Lua 5.5.1.</li>
+          <li>No published binaries and no performance numbers to quote.
+          When numbers exist, they will come with the protocol that made them.</li>
+          <li>No new name in the binary yet: it still reports itself as Lua,
+          because today that is what it is.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="install">
+      <div>
+        <h2>Build from source</h2>
+        <p>Umbra inherits Lua's best property: it is plain C and builds with
+        one compiler invocation. Clone the fork, check out the pinned stock
+        base, and compile the amalgamation.</p>
+        <p>Windows and macOS build paths are exercised by the consumer
+        pipelines; a standalone release process comes with the first
+        language change.</p>
+      </div>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre>git clone \
+  https://github.com/watashi-00/umbra.git umbra
+<span class="kw">cd</span> umbra
+git checkout \
+  7579fc9d7ed90240487251dfb69168f8e64e9294
+
+cc -O2 -std=c99 -DLUA_USE_LINUX \
+  -o umbra onelua.c -lm -ldl
+
+./umbra -v
+<span class="com"># Lua 5.5.1  Copyright (C) 1994-2026 Lua.org, PUC-Rio</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2>Roadmap</h2>
+    <p class="sub">Ordered by evidence, not by enthusiasm. Each step is gated
+    on the previous one being measured.</p>
+    <div class="road">
+      <div class="step"><div class="n">Step 1 · done</div>
+        <h3>Proven base</h3>
+        <p>Fork pinned to stock 5.5.1, cached builds, green CI on every
+        platform, so any future failure is ours, not the base. Stock
+        5.5.1 stays the default in consumer builds until Aither 1.0.0
+        ships; language changes come only after that.</p></div>
+      <div class="step"><div class="n">Step 2</div>
+        <h3>Profile the boundary</h3>
+        <p>Measure where embedded Lua actually spends time: table shapes,
+        string keys, boundary conversion, GC pauses.</p></div>
+      <div class="step"><div class="n">Step 3</div>
+        <h3>Internal optimization</h3>
+        <p>Same semantics, faster internals. Frozen tables, interned keys,
+        enum codes, proven on the identical benchmark.</p></div>
+      <div class="step"><div class="n">Step 4</div>
+        <h3>Native surface</h3>
+        <p>General mechanisms such as integrated transport and capabilities,
+        opt-in, with a stock-compatible fallback path.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Umbra is a Lua variant in development. It is not the official Lua
+  distribution.</span>
+  <span>Lua is © 1994–2026 Lua.org, PUC-Rio, under the MIT license.
+  <a href="https://www.lua.org/">lua.org</a></span>
+</div></footer>
+</body>
+</html>
