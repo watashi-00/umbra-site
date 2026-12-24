@@ -1,0 +1,27 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const docs = await getCollection("docs");
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+const docs = (await getCollection("docs")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const index = docs.findIndex((d) => d.id === doc.id);
+const prev = index > 0 ? docs[index - 1] : null;
+const next = index < docs.length - 1 ? docs[index + 1] : null;
+---
+
+<Docs title={doc.data.title} description={doc.data.description} current={doc.id}>
+  <h1>{doc.data.title}</h1>
+  <Content />
+  <nav class="docs-pager">
+    {prev ? <a href={`/docs/${prev.id}/`}>← {prev.data.title}</a> : <span />}
+    {next ? <a href={`/docs/${next.id}/`}>{next.data.title} →</a> : <span />}
+  </nav>
+</Docs>

@@ -1,0 +1,27 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import { getCollection } from "astro:content";
+
+const docs = (await getCollection("docs")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Docs title="Documentation" current="index">
+  <h1>Documentation</h1>
+  <p>
+    Umbra currently ships stock Lua 5.5.1 semantics, so the reference
+    below is the Lua 5.5 reference manual in Umbra layout, with
+    attribution to Lua.org, PUC-Rio under the MIT license. Start with
+    <a href="/docs/differences/">what Umbra changes</a>, which today is
+    nothing in the language itself.
+  </p>
+  <div class="docs-cards">
+    {docs.map((doc) => (
+      <a class="card docs-card" href={`/docs/${doc.id}/`}>
+        <h3>{doc.data.title}</h3>
+        <p>{doc.data.description}</p>
+      </a>
+    ))}
+  </div>
+</Docs>

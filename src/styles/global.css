@@ -69,3 +69,35 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
   nav .links a.hide{display:none}
   pre{font-size:11.5px;padding:16px}
 }
+
+.docs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding:48px 0 72px;align-items:start}
+.docs-nav{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
+.docs-nav-title{color:var(--faint);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+.docs-nav a{color:var(--muted);padding:6px 10px;border-radius:6px;font-size:15px}
+.docs-nav a:hover{color:var(--text);text-decoration:none;background:var(--surface)}
+.docs-nav a.active{color:var(--accent);background:var(--surface)}
+.docs-credit{color:var(--faint);font-size:13px;margin-top:24px;line-height:1.55}
+.prose{min-width:0}
+.prose h1{font-size:40px;margin:0 0 24px}
+.prose h2{font-size:27px;margin:44px 0 12px;padding-top:8px}
+.prose h3{font-size:19px;margin:32px 0 8px}
+.prose h3 code{color:var(--accent);font-size:17px;word-break:break-word}
+.prose h4{font-size:16px;margin:24px 0 8px}
+.prose p,.prose li{color:#d4d4d4}
+.prose ul{padding-left:22px}
+.prose li{margin:8px 0}
+.prose code{color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface);padding:1px 5px;border-radius:4px}
+.prose pre{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;margin:18px 0}
+.prose pre code{background:none;padding:0;color:var(--text);font-size:14px}
+.docs-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.docs-card{display:block;color:var(--text)}
+.docs-card:hover{text-decoration:none;border-color:var(--accent)}
+.docs-card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.docs-pager{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--border);margin-top:56px;padding-top:24px}
+@media (max-width:860px){
+  .docs{grid-template-columns:1fr;gap:24px;padding:32px 0 56px}
+  .docs-nav{position:static;flex-direction:row;flex-wrap:wrap}
+  .docs-nav-title,.docs-credit{width:100%}
+  .docs-cards{grid-template-columns:1fr}
+  .prose h1{font-size:32px}
+}

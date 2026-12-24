@@ -1,0 +1,38 @@
+---
+import Base from "./Base.astro";
+import { getCollection } from "astro:content";
+
+interface Props {
+  title: string;
+  description?: string;
+  current?: string;
+}
+const { title, description, current } = Astro.props;
+const docs = (await getCollection("docs")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Base title={`${title} — Umbra docs`} description={description}>
+  <div class="docs">
+    <aside class="docs-nav">
+      <p class="docs-nav-title">Documentation</p>
+      <a href="/docs/" class:list={[{ active: current === "index" }]}>Overview</a>
+      {docs.map((doc) => (
+        <a
+          href={`/docs/${doc.id}/`}
+          class:list={[{ active: current === doc.id }]}
+        >
+          {doc.data.title}
+        </a>
+      ))}
+      <p class="docs-credit">
+        Reference text © 2020–2026 Lua.org, PUC-Rio, under the MIT license.
+        Umbra is not the official Lua distribution.
+      </p>
+    </aside>
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+</Base>
